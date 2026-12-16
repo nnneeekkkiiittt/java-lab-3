@@ -1,0 +1,7 @@
+https://example.com/
+https://www.google.com/
+https://www.wikipedia.org/
+
+# Некорректные ссылки будут пропускаться
+ftp://example.com/file.zip
+это не ссылка
