@@ -9,27 +9,9 @@ public class Main {
         try {
             List<URI> urls = Loader.load(Path.of("urls.txt"));
 
-            if (urls.isEmpty()) {
-                System.out.println("URLs list is empty");
-                return;
-            }
-
-            for (URI url : urls) {
-                try {
-                    System.out.println("Downloading: " + url);
-
-                    Path file = DownloadTask.download(url);
-
-                    System.out.println("Downloaded: " + file);
-                } catch (IOException e) {
-                    System.err.println("Download failed for " + url + ": " + e.getMessage());
-                }
-            }
-
-
-            System.out.println("URLs downloaded: " + urls.size());
+            Executor.downloadAll(urls, 5);
         } catch (IOException e) {
-            System.err.println("An error while reading file occurred: " + e.getMessage());
+            System.err.println("Failed to read URL list: " + e.getMessage());
         }
     }
 }
