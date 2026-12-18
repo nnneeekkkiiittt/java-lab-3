@@ -8,7 +8,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 public class DownloadTask {
-    public static Path download(URI uri) throws IOException {
+
+    public static void download(URI uri) throws IOException {
         HttpURLConnection connection = (HttpURLConnection) uri.toURL().openConnection();
 
         connection.setRequestMethod("GET");
@@ -51,20 +52,11 @@ public class DownloadTask {
                 while ((bytesRead = input.read(buffer)) != -1) {
                     output.write(buffer, 0, bytesRead);
                     downloadedBytes += bytesRead;
-
-                    long currentTime = System.currentTimeMillis();
-
-                    if (currentTime - lastUpdate >= 200) {
-                        printProgress(fileName, downloadedBytes, totalBytes);
-                        lastUpdate = currentTime;
-                    }
                 }
             }
 
-            System.out.printf("\rDownloaded: %s (%.2f MB)%n",
+            System.out.printf("Downloaded: %s (%.2f MB)%n",
                     fileName, downloadedBytes / (1024.0 * 1024.0));
-
-            return destination;
 
         } catch (IOException e) {
             System.out.println();
@@ -73,23 +65,4 @@ public class DownloadTask {
             connection.disconnect();
         }
     }
-
-    private static void printProgress(
-            String fileName, long downloadedBytes, long totalBytes) {
-
-        double downloadedMB = downloadedBytes / (1024.0 * 1024.0);
-
-        if (totalBytes > 0) {
-            double totalMB = totalBytes / (1024.0 * 1024.0);
-            double progress = downloadedBytes * 100.0 / totalBytes;
-
-            System.out.printf("\rDownloading %s: %.1f%% (%.2f / %.2f MB)",
-                    fileName, progress, downloadedMB, totalMB);
-        } else {
-            System.out.printf("\rDownloading %s: %.2f MB downloaded (total size unknown)",
-                    fileName, downloadedMB);
-        }
-
-        System.out.flush();
     }
-}
