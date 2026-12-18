@@ -5,53 +5,60 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 public class Loader {
-    public static List<URI> load(Path path) throws IOException {
-        List<URI> urls = new ArrayList<>();
-
-        InputStream input = Loader.class.getResourceAsStream(path.toString());
-
-        if (input == null) {
-            throw new FileNotFoundException("urls.txt not found");
+    public static List<URI> load(String resourceName) throws IOException {
+        String normalized = resourceName.replace('\\', '/');
+        if (!normalized.startsWith("/")) {
+            normalized = "/" + normalized;
         }
 
-        try (BufferedReader reader = new BufferedReader(
-                new InputStreamReader(input, StandardCharsets.UTF_8))) {
+        Set<URI> uniqueUrls = new LinkedHashSet<>();
 
-            String line;
-            int lineNumber = 0;
+        try (InputStream input = Loader.class.getResourceAsStream(normalized)) {
+            if (input == null) {
+                throw new FileNotFoundException("Resource not found: " + normalized);
+            }
 
-            while ((line = reader.readLine()) != null) {
-                lineNumber++;
-                line = line.trim();
+            try (BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(input, StandardCharsets.UTF_8))) {
 
-                if (line.isEmpty() || line.startsWith("#")) {
-                    continue;
-                }
+                String line;
+                int lineNumber = 0;
 
-                try {
-                    URI uri = URI.create(line);
-                    String scheme = uri.getScheme();
+                while ((line = reader.readLine()) != null) {
+                    lineNumber++;
+                    line = line.trim();
 
-                    if (uri.getHost() == null ||
-                            (!"http".equalsIgnoreCase(scheme) &&
-                                    !"https".equalsIgnoreCase(scheme))) {
-                        System.err.println("Invalid URL in line " + lineNumber + ": " + line);
+                    if (line.isEmpty() || line.startsWith("#")) {
                         continue;
                     }
 
-                    urls.add(uri);
-                } catch (IllegalArgumentException e) {
-                    System.err.println("Invalid URL in line " + lineNumber + ": " + line);
+                    try {
+                        URI uri = URI.create(line);
+                        String scheme = uri.getScheme();
+
+                        if (uri.getHost() == null ||
+                                (!"http".equalsIgnoreCase(scheme) &&
+                                        !"https".equalsIgnoreCase(scheme))) {
+                            System.err.println("Invalid URL in line " + lineNumber + ": " + line);
+                            continue;
+                        }
+
+                        if (!uniqueUrls.add(uri)) {
+                            System.err.println("Duplicate URL skipped in line " + lineNumber + ": " + line);
+                        }
+                    } catch (IllegalArgumentException e) {
+                        System.err.println("Invalid URL in line " + lineNumber + ": " + line);
+                    }
                 }
             }
         }
 
-        return urls;
+        return new ArrayList<>(uniqueUrls);
     }
 }
-
