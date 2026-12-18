@@ -1,7 +1,78 @@
+# HTML-страницы
 https://example.com/
 https://www.google.com/
 https://www.wikipedia.org/
+https://github.com/
+https://stackoverflow.com/
+https://www.iana.org/domains/reserved
+https://www.w3.org/
+https://www.mozilla.org/en-US/
+https://www.python.org/
+https://openjdk.org/
+https://maven.apache.org/
+https://spring.io/
+https://www.rust-lang.org/
+https://go.dev/
+https://nodejs.org/en
+https://news.ycombinator.com/
+https://developer.mozilla.org/en-US/
+https://www.oracle.com/java/
+https://httpbin.org/html
 
-# Некорректные ссылки будут пропускаться
+# Текст, RFC, XML и README-файлы
+https://www.rfc-editor.org/rfc/rfc9110.txt
+https://www.rfc-editor.org/rfc/rfc7540.txt
+https://www.rfc-editor.org/rfc/rfc2616.txt
+https://www.rfc-editor.org/rfc/rfc8259.txt
+https://www.w3.org/TR/PNG/iso_8859-1.txt
+https://raw.githubusercontent.com/torvalds/linux/master/README
+https://raw.githubusercontent.com/git/git/master/README.md
+https://raw.githubusercontent.com/openjdk/jdk/master/README.md
+https://raw.githubusercontent.com/apache/maven/master/README.md
+https://raw.githubusercontent.com/spring-projects/spring-boot/main/README.adoc
+https://raw.githubusercontent.com/python/cpython/main/README.rst
+https://httpbin.org/robots.txt
+https://httpbin.org/xml
+https://www.w3schools.com/xml/note.xml
+
+# JSON API
+https://api.github.com/repos/openjdk/jdk
+https://api.github.com/repos/apache/maven
+https://api.github.com/zen
+https://jsonplaceholder.typicode.com/posts
+https://jsonplaceholder.typicode.com/comments
+https://jsonplaceholder.typicode.com/users
+https://jsonplaceholder.typicode.com/todos
+https://jsonplaceholder.typicode.com/photos
+https://httpbin.org/json
+https://httpbin.org/get?sample=alpha
+https://httpbin.org/get?sample=beta
+
+# JS и CSS библиотеки (CDN)
+https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js
+https://cdnjs.cloudflare.com/ajax/libs/lodash.js/4.17.21/lodash.min.js
+https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.3/css/bootstrap.min.css
+https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js
+https://unpkg.com/axios/dist/axios.min.js
+
+# Изображения, PDF и бинарные/медленные загрузки (для прогресса и отмены)
+https://httpbin.org/image/png
+https://httpbin.org/image/jpeg
+https://httpbin.org/image/svg
+https://httpbin.org/image/webp
+https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf
+https://httpbin.org/bytes/102400
+https://httpbin.org/drip?duration=4&numbytes=40960&code=200
+https://httpbin.org/delay/2
+https://httpbin.org/delay/5
+
+# Редиректы и HTTP-ошибки (проверка ретраев и постоянных ошибок)
+https://httpbin.org/redirect/2
+https://httpbin.org/status/404
+https://httpbin.org/status/500
+https://httpbin.org/status/503
+
+# Дубликат и некорректные строки (должны пропускаться)
+https://example.com/
 ftp://example.com/file.zip
 это не ссылка
