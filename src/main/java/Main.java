@@ -3,12 +3,22 @@ import java.net.URI;
 import java.nio.file.Path;
 import java.util.List;
 
+/**
+ * Entry point for the multi-file HTTP downloader CLI application.
+ *
+ * <p>Optional arguments: {@code [resourceName] [maxConcurrent] [maxAttempts] [outputDir]}.
+ */
 public class Main {
     private static final String DEFAULT_RESOURCE = "urls.txt";
     private static final int DEFAULT_MAX_CONCURRENT = 5;
     private static final int DEFAULT_MAX_ATTEMPTS = 3;
     private static final Path DEFAULT_OUTPUT_DIR = Path.of("downloads");
 
+    /**
+     * Starts the downloader using CLI arguments or default settings.
+     *
+     * @param args optional arguments: resource name, concurrency limit, max attempts, output directory
+     */
     public static void main(String[] args) {
         String resource = args.length > 0 ? args[0] : DEFAULT_RESOURCE;
         int maxConcurrent = DEFAULT_MAX_CONCURRENT;

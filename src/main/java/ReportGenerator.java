@@ -7,10 +7,20 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
+/**
+ * Formats and persists the final summary report for a batch of downloads.
+ */
 public class ReportGenerator {
     private static final DateTimeFormatter TIMESTAMP_FORMAT =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
+    /**
+     * Formats a human-readable summary report for the completed batch.
+     *
+     * @param results       results for all scheduled downloads
+     * @param totalDuration total elapsed time for the entire batch
+     * @return formatted report text
+     */
     public static String format(List<DownloadResult> results, Duration totalDuration) {
         long completed = results.stream().filter(r -> r.state() == DownloadState.COMPLETED).count();
         long failed = results.stream().filter(r -> r.state() == DownloadState.FAILED).count();
@@ -60,6 +70,14 @@ public class ReportGenerator {
         return sb.toString();
     }
 
+    /**
+     * Writes the formatted report to {@code report.txt} inside {@code outputDir}.
+     *
+     * @param report    formatted report content
+     * @param outputDir target directory (created if missing)
+     * @return path to the written report file
+     * @throws IOException if the report cannot be written
+     */
     public static Path save(String report, Path outputDir) throws IOException {
         Files.createDirectories(outputDir);
         Path reportPath = outputDir.resolve("report.txt");

@@ -10,6 +10,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 
+/**
+ * Thread-safe progress snapshot and cancellation handle for a single download task.
+ */
 public class DownloadStatus {
     private final int id;
     private final URI uri;
@@ -30,6 +33,13 @@ public class DownloadStatus {
     private volatile CompletableFuture<HttpResponse<InputStream>> activeFuture;
     private volatile InputStream activeStream;
 
+    /**
+     * Creates a new status handle in the {@link DownloadState#QUEUED} state.
+     *
+     * @param id          1-based task identifier
+     * @param uri         target URI
+     * @param maxAttempts maximum number of download attempts
+     */
     public DownloadStatus(int id, URI uri, int maxAttempts) {
         this.id = id;
         this.uri = uri;
@@ -147,6 +157,12 @@ public class DownloadStatus {
         }
     }
 
+    /**
+     * Requests cancellation of this download, aborting any active HTTP request, stream read,
+     * or queued worker task.
+     *
+     * @return {@code true} if cancellation was initiated, {@code false} if already finished or cancelled
+     */
     public boolean cancel() {
         if (state.get().isTerminal()) {
             return false;
@@ -178,6 +194,11 @@ public class DownloadStatus {
         return true;
     }
 
+    /**
+     * Formats a single-line summary of the task's current progress and state.
+     *
+     * @return formatted progress line
+     */
     public String formatProgressLine() {
         DownloadState currentState = state.get();
         long downloaded = downloadedBytes.get();
@@ -211,6 +232,12 @@ public class DownloadStatus {
                 id, currentState, attemptPart, progressPart, speedPart, uri, extra);
     }
 
+    /**
+     * Formats a byte count using B, KB, MB, or GB units.
+     *
+     * @param bytes size in bytes
+     * @return human-readable byte size string
+     */
     public static String formatBytes(long bytes) {
         if (bytes < 1024) {
             return bytes + " B";

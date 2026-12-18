@@ -21,6 +21,11 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ThreadLocalRandom;
 import javax.net.ssl.SSLException;
 
+/**
+ * Executes a single HTTP download using {@link HttpClient}, with retry backoff
+ * on transient
+ * errors, atomic {@code .part} file handling, and cancellation support.
+ */
 public class DownloadTask {
     private static final String USER_AGENT = "Mozilla/5.0 (compatible; Lab3Downloader/1.0)";
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(30);
@@ -34,16 +39,30 @@ public class DownloadTask {
     private final Path outputDir;
     private final Set<String> reservedFileNames;
 
+    /**
+     * Creates a task for downloading a single URI tracked by {@code status}.
+     *
+     * @param httpClient        shared HTTP client instance
+     * @param status            live progress and cancellation handle
+     * @param outputDir         destination directory for downloaded files
+     * @param reservedFileNames thread-safe set used to avoid file name collisions
+     */
     public DownloadTask(HttpClient httpClient,
-                        DownloadStatus status,
-                        Path outputDir,
-                        Set<String> reservedFileNames) {
+            DownloadStatus status,
+            Path outputDir,
+            Set<String> reservedFileNames) {
         this.httpClient = httpClient;
         this.status = status;
         this.outputDir = outputDir;
         this.reservedFileNames = reservedFileNames;
     }
 
+    /**
+     * Runs the download with retries until completion, permanent failure, or
+     * cancellation.
+     *
+     * @return immutable result summary for the task
+     */
     public DownloadResult execute() {
         status.markStarted();
 
@@ -85,8 +104,8 @@ public class DownloadTask {
                         .header("User-Agent", USER_AGENT)
                         .build();
 
-                CompletableFuture<HttpResponse<InputStream>> httpFuture =
-                        httpClient.sendAsync(request, HttpResponse.BodyHandlers.ofInputStream());
+                CompletableFuture<HttpResponse<InputStream>> httpFuture = httpClient.sendAsync(request,
+                        HttpResponse.BodyHandlers.ofInputStream());
                 status.setActiveFuture(httpFuture);
 
                 if (status.isCancelled()) {
@@ -100,11 +119,7 @@ public class DownloadTask {
                 bodyStream = response.body();
 
                 if (statusCode < 200 || statusCode >= 300) {
-                    try (InputStream ignored = bodyStream) {
-                        bodyStream = null;
-                    } catch (IOException ignoredClose) {
-                        // Best-effort cleanup before retry or exit
-                    }
+                    bodyStream = null;
                     lastError = "HTTP " + statusCode;
                     String retryAfter = response.headers().firstValue("Retry-After").orElse(null);
                     if (RETRYABLE_STATUS_CODES.contains(statusCode) && attempt < maxAttempts) {
@@ -125,8 +140,8 @@ public class DownloadTask {
                 }
 
                 try (InputStream in = bodyStream;
-                     OutputStream out = Files.newOutputStream(partFile)) {
-                    bodyStream = null; // closed by try-with-resources
+                        OutputStream out = Files.newOutputStream(partFile)) {
+                    bodyStream = null;
                     byte[] buffer = new byte[BUFFER_SIZE];
                     int bytesRead;
 
@@ -144,7 +159,8 @@ public class DownloadTask {
                 }
 
                 try {
-                    Files.move(partFile, destination, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+                    Files.move(partFile, destination, StandardCopyOption.REPLACE_EXISTING,
+                            StandardCopyOption.ATOMIC_MOVE);
                 } catch (AtomicMoveNotSupportedException e) {
                     Files.move(partFile, destination, StandardCopyOption.REPLACE_EXISTING);
                 }
@@ -152,7 +168,8 @@ public class DownloadTask {
                 return finish(DownloadState.COMPLETED, "Saved: " + destination.getFileName(), destination);
 
             } catch (CancellationException | InterruptedException e) {
-                if (status.isCancelled() || Thread.currentThread().isInterrupted() || e instanceof CancellationException) {
+                if (status.isCancelled() || Thread.currentThread().isInterrupted()
+                        || e instanceof CancellationException) {
                     return finish(DownloadState.CANCELLED, "Cancelled by user", null);
                 }
                 return finish(DownloadState.FAILED, "Interrupted: " + describeError(e), null);
@@ -191,14 +208,12 @@ public class DownloadTask {
                     try {
                         bodyStream.close();
                     } catch (IOException ignored) {
-                        // Best-effort cleanup
                     }
                 }
                 if (!completed) {
                     try {
                         Files.deleteIfExists(partFile);
                     } catch (IOException ignored) {
-                        // Best-effort cleanup
                     }
                 }
             }
@@ -227,8 +242,7 @@ public class DownloadTask {
                 status.getElapsedDuration(),
                 status.getAttempt(),
                 savedFile,
-                state == DownloadState.COMPLETED ? null : finalMessage
-        );
+                state == DownloadState.COMPLETED ? null : finalMessage);
     }
 
     private boolean sleepBeforeRetry(long delayMs, String reason) {

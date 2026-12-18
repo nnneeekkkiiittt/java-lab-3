@@ -10,7 +10,18 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * Loads, validates, and deduplicates HTTP/HTTPS URLs from a classpath resource file.
+ */
 public class Loader {
+    /**
+     * Reads valid unique HTTP/HTTPS URIs from the specified resource, skipping blank lines,
+     * lines starting with {@code #}, invalid URLs, and duplicates.
+     *
+     * @param resourceName classpath resource name (for example, {@code "urls.txt"})
+     * @return list of unique valid URIs in encounter order
+     * @throws IOException if the resource cannot be found or read
+     */
     public static List<URI> load(String resourceName) throws IOException {
         String normalized = resourceName.replace('\\', '/');
         if (!normalized.startsWith("/")) {

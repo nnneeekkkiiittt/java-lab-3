@@ -3,12 +3,23 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Pattern;
 
+/**
+ * Generates collision-free, Windows-safe file names for downloaded URIs.
+ */
 public final class FileNames {
     private static final Pattern ILLEGAL_CHARS = Pattern.compile("[\\\\/:*?\"<>|\\p{Cntrl}]");
 
     private FileNames() {
     }
 
+    /**
+     * Builds a sanitized file name for {@code uri} and reserves it in {@code reservedNames},
+     * appending {@code _1}, {@code _2}, etc. before the extension if needed.
+     *
+     * @param uri           source URI
+     * @param reservedNames thread-safe set tracking already reserved file names (lowercased)
+     * @return unique sanitized file name
+     */
     public static String reserveUnique(URI uri, Set<String> reservedNames) {
         String path = uri.getPath();
         String baseName = "index.html";
